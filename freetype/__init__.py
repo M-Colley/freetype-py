@@ -1274,19 +1274,18 @@ class Face( object ):
         This function calls FT_Request_Size to request the nominal size (in
         points).
 
-        :param int width: The nominal width, in 26.6 fractional points
-                          (floats are rounded to int).
+        :param int width: The nominal width, in 26.6 fractional points.
 
-        :param int height: The nominal height, in 26.6 fractional points
-                           (floats are rounded to int).
+        :param int height: The nominal height, in 26.6 fractional points.
 
-        :param int hres: The horizontal resolution in dpi
-                         (floats are rounded to int).
+        :param int hres: The horizontal resolution in dpi.
 
-        :param int vres: The vertical resolution in dpi
-                         (floats are rounded to int).
+        :param int vres: The vertical resolution in dpi.
 
         **Note**
+
+        One point is 64 units in 26.6 format, so 12.5 points are `12.5 * 64`.
+        A float is rounded to the nearest integer.
 
         If either the character width or height is zero, it is set equal to the
         other value.
@@ -1299,13 +1298,12 @@ class Face( object ):
 
         Don't use this function if you are using the FreeType cache API.
         '''
-        error = FT_Set_Char_Size(
-            self._FT_Face,
-            int(round(width)),
-            int(round(height)),
-            int(round(hres)),
-            int(round(vres)),
+        # FreeType expects integers and ctypes does not convert floats.
+        width, height, hres, vres = (
+            int(round(v)) if isinstance(v, float) else v
+            for v in (width, height, hres, vres)
         )
+        error = FT_Set_Char_Size( self._FT_Face, width, height, hres, vres )
         if error: raise FT_Exception( error)
 
     def set_pixel_sizes( self, width, height ):

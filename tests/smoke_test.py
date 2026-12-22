@@ -71,3 +71,6 @@ def test_set_char_size_float():
 
     face_float.set_char_size(12.5 * 64)
     assert face_float.size.y_ppem == 13
+
+    face_float.set_char_size(freetype.FT_F26Dot6(20 * 64))
+    assert face_float.size.y_ppem == 20
